@@ -84,12 +84,18 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="envdiff",
         description="Compare the keys of two dotenv files. Values are never printed.",
-        epilog="Exit status: 0 when the key sets match, 1 when they differ, 2 on errors.",
+        epilog="Exit status: 0 when the key sets match, 1 when they differ, 2 on errors. "
+        "With --allow-extra, only missing keys count as a difference.",
     )
     parser.add_argument(
         "reference", type=Path, help="the file that lists every key, e.g. .env.example"
     )
     parser.add_argument("target", type=Path, help="the file to check, e.g. .env")
+    parser.add_argument(
+        "--allow-extra",
+        action="store_true",
+        help="list keys that only the target has, but do not fail because of them",
+    )
     parser.add_argument("--version", action="version", version=version("isumitjha-envdiff"))
     args = parser.parse_args(argv)
     reference, target = read(parser, args.reference), read(parser, args.target)
@@ -102,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"extra    {key}")
     if not missing and not extra:
         print(f"{args.target} has the same {len(target.keys)} keys as {args.reference}")
-    return 1 if missing or extra else 0
+    return 1 if missing or (extra and not args.allow_extra) else 0
 
 
 if __name__ == "__main__":

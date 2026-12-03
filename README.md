@@ -32,9 +32,18 @@ The first file is the reference (usually the committed `.env.example`), the seco
 - run: uvx --from git+https://github.com/isumitjha/envdiff envdiff .env.example .env.ci
 ```
 
+Local files often carry a few keys of their own, such as a debug flag. `--allow-extra` still lists them but only fails on keys that are missing:
+
+```console
+$ envdiff .env.example .env --allow-extra
+extra    DEBUG_SQL
+$ echo $?
+0
+```
+
 | Exit code | Meaning |
 | --------- | ------- |
-| 0 | Both files have the same keys |
+| 0 | Both files have the same keys (with `--allow-extra`: no key is missing) |
 | 1 | Keys are missing or extra |
 | 2 | A file could not be read, or is not UTF-8 |
 

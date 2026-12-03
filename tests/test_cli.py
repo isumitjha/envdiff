@@ -101,3 +101,11 @@ def test_non_utf8_file_exits_two(tmp_path, capsys):
         main([reference, str(tmp_path / "binary.env")])
     assert exc.value.code == 2
     assert "not UTF-8" in capsys.readouterr().err
+
+
+def test_allow_extra_only_fails_on_missing_keys(tmp_path, capsys):
+    reference = write(tmp_path, ".env.example", "A=\n")
+    target = write(tmp_path, ".env", "A=1\nLOCAL_ONLY=1\n")
+    assert main([reference, target, "--allow-extra"]) == 0
+    assert capsys.readouterr().out.splitlines() == ["extra    LOCAL_ONLY"]
+    assert main([reference, write(tmp_path, "empty.env", ""), "--allow-extra"]) == 1
