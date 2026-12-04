@@ -117,3 +117,13 @@ def test_ignored_keys_are_left_out_on_both_sides(tmp_path, capsys):
     assert main([reference, target, "--ignore", "PORT", "--ignore", "DYNO"]) == 0
     assert "same 1 keys" in capsys.readouterr().out
     assert main([reference, target, "--ignore", "PORT"]) == 1
+
+
+def test_several_targets_are_checked_against_one_reference(tmp_path, capsys):
+    reference = write(tmp_path, ".env.example", "A=\nB=\n")
+    staging = write(tmp_path, ".env.staging", "A=1\nB=2\n")
+    production = write(tmp_path, ".env.production", "A=1\n")
+    assert main([reference, staging, production]) == 1
+    output = capsys.readouterr().out.splitlines()
+    assert output == [f"{staging} has the same 2 keys as {reference}", f"{production}: missing  B"]
+    assert main([reference, staging, staging]) == 0

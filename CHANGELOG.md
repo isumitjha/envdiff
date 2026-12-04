@@ -6,6 +6,7 @@ Notable changes to this project. The format follows [Keep a Changelog](https://k
 
 ### Added
 
+- Several target files can be checked against one reference in a single run.
 - `--ignore KEY` leaves a key out of the comparison on both sides.
 - `--allow-extra` lists keys that only the target has without failing because of them.
 
