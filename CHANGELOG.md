@@ -6,6 +6,7 @@ Notable changes to this project. The format follows [Keep a Changelog](https://k
 
 ### Added
 
+- `--ignore KEY` leaves a key out of the comparison on both sides.
 - `--allow-extra` lists keys that only the target has without failing because of them.
 
 ## [0.1.0]

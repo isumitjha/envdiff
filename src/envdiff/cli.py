@@ -96,18 +96,30 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="list keys that only the target has, but do not fail because of them",
     )
+    parser.add_argument(
+        "--ignore",
+        action="append",
+        default=[],
+        metavar="KEY",
+        help="leave KEY out of the comparison; repeat for several keys",
+    )
     parser.add_argument("--version", action="version", version=version("isumitjha-envdiff"))
     args = parser.parse_args(argv)
     reference, target = read(parser, args.reference), read(parser, args.target)
     warn(args.reference, reference)
     warn(args.target, target)
-    missing, extra = sorted(reference.keys - target.keys), sorted(target.keys - reference.keys)
+    compared_reference, compared_target = (
+        reference.keys - set(args.ignore),
+        target.keys - set(args.ignore),
+    )
+    missing = sorted(compared_reference - compared_target)
+    extra = sorted(compared_target - compared_reference)
     for key in missing:
         print(f"missing  {key}")
     for key in extra:
         print(f"extra    {key}")
     if not missing and not extra:
-        print(f"{args.target} has the same {len(target.keys)} keys as {args.reference}")
+        print(f"{args.target} has the same {len(compared_target)} keys as {args.reference}")
     return 1 if missing or (extra and not args.allow_extra) else 0
 
 
