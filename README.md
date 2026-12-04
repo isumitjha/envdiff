@@ -41,6 +41,12 @@ $ echo $?
 0
 ```
 
+Keys that the platform sets for you (`PORT` on many hosts, `DYNO` on Heroku) can be left out of the comparison entirely:
+
+```sh
+envdiff .env.example .env --ignore PORT --ignore DYNO
+```
+
 | Exit code | Meaning |
 | --------- | ------- |
 | 0 | Both files have the same keys (with `--allow-extra`: no key is missing) |
@@ -70,7 +76,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Roadmap
 
-- Optional keys that may be absent from the target
 - Compare more than two files at once
 
 ## License

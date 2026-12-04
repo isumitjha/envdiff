@@ -109,3 +109,11 @@ def test_allow_extra_only_fails_on_missing_keys(tmp_path, capsys):
     assert main([reference, target, "--allow-extra"]) == 0
     assert capsys.readouterr().out.splitlines() == ["extra    LOCAL_ONLY"]
     assert main([reference, write(tmp_path, "empty.env", ""), "--allow-extra"]) == 1
+
+
+def test_ignored_keys_are_left_out_on_both_sides(tmp_path, capsys):
+    reference = write(tmp_path, ".env.example", "A=\nPORT=\n")
+    target = write(tmp_path, ".env", "A=1\nDYNO=web.1\n")
+    assert main([reference, target, "--ignore", "PORT", "--ignore", "DYNO"]) == 0
+    assert "same 1 keys" in capsys.readouterr().out
+    assert main([reference, target, "--ignore", "PORT"]) == 1
