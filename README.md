@@ -24,7 +24,7 @@ $ echo $?
 1
 ```
 
-The first file is the reference (usually the committed `.env.example`), the second is the file to check. Differences go to stdout. Warnings about the files themselves (duplicate keys, lines that are not `KEY=value`, a quote that is never closed) go to stderr with a line number, never the line's content.
+The first file is the reference (usually the committed `.env.example`); every file after it is checked against it. Differences go to stdout. Warnings about the files themselves (duplicate keys, lines that are not `KEY=value`, a quote that is never closed) go to stderr with a line number, never the line's content.
 
 ### In CI
 
@@ -41,6 +41,14 @@ $ echo $?
 0
 ```
 
+Check every environment in one step. With more than one file, each line says which file it is about:
+
+```console
+$ envdiff .env.example .env.staging .env.production
+.env.staging has the same 12 keys as .env.example
+.env.production: missing  SENTRY_DSN
+```
+
 Keys that the platform sets for you (`PORT` on many hosts, `DYNO` on Heroku) can be left out of the comparison entirely:
 
 ```sh
@@ -49,8 +57,8 @@ envdiff .env.example .env --ignore PORT --ignore DYNO
 
 | Exit code | Meaning |
 | --------- | ------- |
-| 0 | Both files have the same keys (with `--allow-extra`: no key is missing) |
-| 1 | Keys are missing or extra |
+| 0 | Every file has the same keys as the reference (with `--allow-extra`: no key is missing) |
+| 1 | Keys are missing or extra in at least one file |
 | 2 | A file could not be read, or is not UTF-8 |
 
 ## Supported syntax
@@ -73,10 +81,6 @@ uv run pytest
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
-
-## Roadmap
-
-- Compare more than two files at once
 
 ## License
 

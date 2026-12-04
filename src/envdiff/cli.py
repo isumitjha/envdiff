@@ -83,14 +83,16 @@ def warn(path: Path, env: EnvFile) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="envdiff",
-        description="Compare the keys of two dotenv files. Values are never printed.",
+        description="Compare the keys of dotenv files with a reference. Values are never printed.",
         epilog="Exit status: 0 when the key sets match, 1 when they differ, 2 on errors. "
         "With --allow-extra, only missing keys count as a difference.",
     )
     parser.add_argument(
         "reference", type=Path, help="the file that lists every key, e.g. .env.example"
     )
-    parser.add_argument("target", type=Path, help="the file to check, e.g. .env")
+    parser.add_argument(
+        "targets", nargs="+", type=Path, metavar="target", help="the files to check, e.g. .env"
+    )
     parser.add_argument(
         "--allow-extra",
         action="store_true",
@@ -105,22 +107,26 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--version", action="version", version=version("isumitjha-envdiff"))
     args = parser.parse_args(argv)
-    reference, target = read(parser, args.reference), read(parser, args.target)
+    reference = read(parser, args.reference)
     warn(args.reference, reference)
-    warn(args.target, target)
-    compared_reference, compared_target = (
-        reference.keys - set(args.ignore),
-        target.keys - set(args.ignore),
-    )
-    missing = sorted(compared_reference - compared_target)
-    extra = sorted(compared_target - compared_reference)
-    for key in missing:
-        print(f"missing  {key}")
-    for key in extra:
-        print(f"extra    {key}")
-    if not missing and not extra:
-        print(f"{args.target} has the same {len(compared_target)} keys as {args.reference}")
-    return 1 if missing or (extra and not args.allow_extra) else 0
+    expected = reference.keys - set(args.ignore)
+    status = 0
+    for path in args.targets:
+        target = read(parser, path)
+        warn(path, target)
+        found = target.keys - set(args.ignore)
+        missing, extra = sorted(expected - found), sorted(found - expected)
+        # With several targets, say which file each line is about.
+        prefix = f"{path}: " if len(args.targets) > 1 else ""
+        for key in missing:
+            print(f"{prefix}missing  {key}")
+        for key in extra:
+            print(f"{prefix}extra    {key}")
+        if not missing and not extra:
+            print(f"{path} has the same {len(found)} keys as {args.reference}")
+        if missing or (extra and not args.allow_extra):
+            status = 1
+    return status
 
 
 if __name__ == "__main__":
