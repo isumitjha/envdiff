@@ -4,6 +4,10 @@ Notable changes to this project. The format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+
+- `--allow-extra` lists keys that only the target has without failing because of them.
+
 ## [0.1.0]
 
 ### Added
